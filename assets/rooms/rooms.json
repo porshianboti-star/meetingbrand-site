@@ -1,8 +1,8 @@
 {
- "product": "presence-product-demo-v105.html",
- "version": "v105",
- "md5": "089d372376b8579617577a85f2adff17",
- "rendered": "2026-11-27",
+ "product": "presence-product-demo-v106.html",
+ "version": "v106",
+ "md5": "70b58be29b23d958664397ff79643356",
+ "rendered": "2026-12-04",
  "brand": "meetingbrand.com",
  "rooms": [
   {
@@ -228,6 +228,14 @@
    "file": "assets/rooms/teakgreen.jpg",
    "bytes": 45855,
    "md5": "d0f6ef72d9a72fc73113d8df10bcb3ad"
+  },
+  {
+   "id": "parisboiserie",
+   "name": "Paris boiserie studio",
+   "daily": true,
+   "file": "assets/rooms/parisboiserie.jpg",
+   "bytes": 33334,
+   "md5": "647a6e76997b8e0aab1a875c1d3a6e0b"
   }
  ]
 }
