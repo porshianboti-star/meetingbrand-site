@@ -31,7 +31,7 @@
 - Share pages: Any background can be published as a public page at meetingbrand.com/b/?s=<slug> — “<Company> — official meeting background” — with a preview, the date and an embed badge for the company website. The full-resolution file stays inside the workspace.
 - Price: Free during early access.
 - Data: Application data is stored with Supabase in Frankfurt (EU) with row-level access controls; this website is hosted on GitHub Pages. MeetingBrand never reads meeting audio, video, chat or calendars.
-- Company: Made by the team behind CompanyCard (company-card.com, digital business cards) and ProSignature (prosignature.co, email signatures). Support: support@meetingbrand.com.
+- Company: Made by the team behind CompanyCard (company-card.com, digital business cards) and ProSignature (prosignature.co, email signatures). Support: hello@company-card.com.
 - Verified: December 4, 2026, against product build v106 at meetingbrand.com/app/.
 
 ## FAQ (identical to the visible FAQ and the FAQPage JSON-LD on https://meetingbrand.com/#faq)

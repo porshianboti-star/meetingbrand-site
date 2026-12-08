@@ -31,7 +31,7 @@
 - Share pages: Any background can be published as a public page at meetingbrand.com/b/?s=<slug> — “<Company> — official meeting background” — with a preview, the date and an embed badge for the company website. The full-resolution file stays inside the workspace.
 - Price: Free during early access.
 - Data: Application data is stored with Supabase in Frankfurt (EU) with row-level access controls; this website is hosted on GitHub Pages. MeetingBrand never reads meeting audio, video, chat or calendars.
-- Company: Made by the team behind CompanyCard (company-card.com, digital business cards) and ProSignature (prosignature.co, email signatures). Support: support@meetingbrand.com.
+- Company: Made by the team behind CompanyCard (company-card.com, digital business cards) and ProSignature (prosignature.co, email signatures). Support: hello@company-card.com.
 - Verified: December 4, 2026, against product build v106 at meetingbrand.com/app/.
 
 ## FAQ (identical to the visible FAQ and the FAQPage JSON-LD on https://meetingbrand.com/#faq)
@@ -335,7 +335,7 @@ URL: https://meetingbrand.com/docs/
 - Q: What happens in Zoom today?
   A: Today each person downloads the 1920×1080 PNG from MeetingBrand and adds it once under Zoom Settings → Video & effects → Virtual backgrounds; Zoom remembers it. The Zoom integration — uploading the background into each employee's own Zoom background library — is built and awaits approval of its Zoom App Marketplace app.
 - Q: How do I remove MeetingBrand from a device?
-  A: Microsoft Teams: remove the Agent from Add/Remove programs (Windows) or the Applications folder (macOS) and revoke the device in My team; the Agent deletes only the <GUID>.png and <GUID>_thumb.png pairs it wrote itself. Google Meet: remove the extension from Chrome, or from the force-install list in the Google Admin console once it is managed. Zoom: nothing is installed today; delete the PNG under Zoom Settings → Video & effects → Virtual backgrounds. For your whole workspace, write to support@meetingbrand.com and we delete it.
+  A: Microsoft Teams: remove the Agent from Add/Remove programs (Windows) or the Applications folder (macOS) and revoke the device in My team; the Agent deletes only the <GUID>.png and <GUID>_thumb.png pairs it wrote itself. Google Meet: remove the extension from Chrome, or from the force-install list in the Google Admin console once it is managed. Zoom: nothing is installed today; delete the PNG under Zoom Settings → Video & effects → Virtual backgrounds. For your whole workspace, write to hello@company-card.com and we delete it.
 - Q: Where is the data stored?
   A: With Supabase in Frankfurt (EU), protected by row-level access controls; this website is hosted on GitHub Pages. MeetingBrand stores the admin account details, the people fields you add (name, email, title, department), your brand assets, the rendered backgrounds and delivery records, and never reads meeting audio, video, chat or calendars. You can request full deletion at any time.
 

@@ -5,7 +5,9 @@ Copy: 04-messaging/website-copy.md + messaging-framework.md. V94-9 (2026-09-30):
 (Teams via the MeetingBrand Agent, Meet via the Chrome extension, Zoom + directory sync coming; the unbuilt fourth platform is not named anywhere)."""
 import os, datetime, json, glob, re, shutil, hashlib
 INK="#031436"; VIO="#5739FB"; VIOH="#4528E8"; CYAN="#00BDDF"; CLOUD="#F5F7FB"; SLATE="#667085"; MIST="#DDE3EE"; WHITE="#FFFFFF"
-DOMAIN="meetingbrand.com"; SITE="https://meetingbrand.com"; SUPPORT="support@meetingbrand.com"; APP="/app/"
+# 2026-12-08: meetingbrand.com has no mail records (owner: no paid mailbox for now), so support@meetingbrand.com bounced every
+# message. SUPPORT is the sister product's working inbox until the domain gets mail; switch back in this one place.
+DOMAIN="meetingbrand.com"; SITE="https://meetingbrand.com"; SUPPORT="hello@company-card.com"; APP="/app/"
 TODAY=datetime.date(2026,9,8).strftime("%B %-d, %Y")
 BB="/Users/motty/branded-background"
 # ---------- v97 (daily rooms): the room list, the product build and the facts date are READ from the product build /app/ will serve
