@@ -1,0 +1,24 @@
+-- ============================================================
+-- MeetingBrand on the SHARED CompanyCard Supabase project (free plan, ref ohobtgbyrlczfdztzvqi)
+-- Everything lives in schema "mb". Only auth.users is shared with CompanyCard.
+-- ============================================================
+-- MeetingBrand — 014: product-wide funnel totals are private (2026-12-22). Idempotent.
+-- ------------------------------------------------------------
+-- ROLLBACK (restores the grants exactly as they were before this file):
+--   grant execute on function mb.funnel_stats(integer) to public, anon, authenticated;
+--   notify pgrst, 'reload schema';
+--
+-- Why: mb.funnel_stats(p_days) counts every event of the whole product, and anyone
+-- holding the publishable key could call it over REST. A user must never see a whole
+-- product's numbers (owner, 2026-12-22). Its only caller was app/analytics.html, which
+-- now points to the app's own Analytics view and calls no database.
+--
+-- The function itself stays. postgres (the owner) can still run it: the owner reads it
+-- through the Supabase Management API (~/ceo/tools/mb_funnel.js), not through REST.
+--
+-- ORDER: deploy the new app/analytics.html BEFORE applying this file, so the old page
+-- never shows a load error. Never touches schema public (CompanyCard's own
+-- public.funnel_stats is a different function, closed by cc-006 in its repo).
+-- ============================================================
+revoke execute on function mb.funnel_stats(integer) from public, anon, authenticated;
+notify pgrst, 'reload schema';

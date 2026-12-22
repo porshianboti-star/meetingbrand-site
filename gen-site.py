@@ -1223,7 +1223,7 @@ def tool_layout(title, body, path, extra_head=""):
 {extra_head}
 </head>
 <body>
-<header class="top"><div class="wrap nav">{LOGO}<nav aria-label="Main"><a href="/">Site</a><a href="{APP}">App</a><a href="/backoffice/">Back office</a><a href="/app/analytics.html">Analytics</a></nav></div></header>
+<header class="top"><div class="wrap nav">{LOGO}<nav aria-label="Main"><a href="/">Site</a><a href="{APP}">App</a><a href="/backoffice/">Back office</a></nav></div></header>
 <main class="tool">
 {body}
 </main>
@@ -1308,83 +1308,17 @@ else if(token()){{$('btnSignout').hidden=false;$('who').textContent='session res
 document.body.dataset.connected=CONNECTED?'1':'0';
 }})();
 </script>'''
+# 2026-12-22 (owner: a user never sees a whole product's numbers): this page used to draw the product-wide funnel through the public RPC
+# mb.funnel_stats. It now only points to the app's own Analytics view (the visitor's workspace) and calls no database. The RPC is closed to the
+# public key in supabase/shared-cc/mb-014-funnel-stats-private.sql; the owner reads the funnel with ~/ceo/tools/mb_funnel.js.
 analytics=f'''
-<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:18px">
-<div><h1>Product <span>funnel</span></h1><p class="sub" style="margin:0">signup → brand fetched → background generated → downloaded → deployed, then the money path. <span class="status" id="conn"><i></i><span>checking…</span></span></p></div>
-<div class="row" id="ranges"><button class="ghost rbtn" data-d="1" type="button">Today</button><button class="ghost rbtn" data-d="7" type="button">7 days</button><button class="ghost rbtn" data-d="30" type="button">30 days</button><button class="rbtn on" data-d="36500" type="button">All time</button></div>
-</div>
-{NOT_CONNECTED}
-<div class="notice" id="signin" hidden><b>Sign in required.</b> Open <a href="{APP}#login">the app</a>, log in, then reload this page. Any signed-in user can read the funnel (the RPC returns counts only, never rows).</div>
-<div class="err" id="err"></div>
-<h2 style="font-size:18px;margin:0 0 10px">Activation</h2>
-<div id="funnel"></div>
-<h2 style="font-size:18px;margin:26px 0 10px">Money path</h2>
-<div id="money"></div>
-<div class="tcard" id="otherCard" hidden><b>Other events in the window</b><table><thead><tr><th>Event</th><th>Total</th><th>Uniques</th></tr></thead><tbody id="other"></tbody></table></div>
-<p class="muted" style="margin-top:18px;line-height:1.6">Numbers are <b>unique visitors</b> (by device session; signed-in actions count by user). The grey figure in each row is total events. Percentages are conversion from <b>signup</b>. Sessions whose id starts with <code>qa-</code> are test traffic and are excluded by <code>funnel_stats</code>. Data updates live — refresh to see new events.</p>
-<style>
-.step{{background:#fff;border:1px solid var(--mist);border-radius:16px;padding:16px 20px;margin-bottom:10px;display:grid;grid-template-columns:34px 1fr auto auto;gap:14px;align-items:center}}
-.step .n{{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--cyan);font-weight:700;display:grid;place-items:center}}
-.step .t b{{display:block;color:var(--ink);font-size:16px}}.step .t span{{color:var(--slate);font-size:13px}}
-.step .num{{font-weight:800;font-size:28px;color:var(--ink);min-width:70px;text-align:right}}.step .cv{{font-size:13px;font-weight:700;color:var(--slate);min-width:96px;text-align:right}}.step .cv.good{{color:#0F7A3D}}
-.bar{{grid-column:2/5;height:8px;border-radius:6px;background:var(--cloud);overflow:hidden}}.bar i{{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--vio))}}
-.step.dim .num,.step.dim .cv{{color:var(--mist)}}
-</style>
-<script>
-(function(){{
-const C=window.__MB||{{}}; const SUPA=(C.supabaseUrl||'').replace(/\\/$/,''); const KEY=C.supabaseAnonKey||'';
-const CONNECTED=!!(SUPA&&KEY);
-const STEPS=[
- ["signup","Signed up","Created an account with a work email + password or Google (base step)"],
- ["brand_fetched","Brand fetched","connectBrand resolved a logo or a palette for the signup domain (source, fetch_ms, logo, colors in props)"],
- ["background_generated","Background generated","The starter set or a new look was rendered in the org's colors and logo"],
- ["background_downloaded","Background downloaded","The delivery event — a 1920×1080 background left the browser"],
- ["deploy_clicked","Deploy clicked","\\"Deploy to all\\" pressed for a platform (platform, count in props)"]
-];
-const MONEY=[
- ["view_upgrade","Viewed upgrade","Opened the plans view"],
- ["pay_intent","Pay intent","Chose a plan and billing period (plan, billing, value, per_month, currency)"],
- ["pay_click","Pay click","Pressed pay — mock:true until a payment processor exists; the CEO 'first non-mock pay_click' rule applies"]
-];
-const $=id=>document.getElementById(id);
-function setConn(){{const el=$('conn'); el.className='status '+(CONNECTED?'on':'off'); el.querySelector('span').textContent=CONNECTED?('connected · '+SUPA.replace(/^https?:\\/\\//,'')):'OFFLINE — not connected yet';}}
-function render(target,steps,by,base,dim){{
- let html='';
- steps.forEach((s,i)=>{{
-  const d=by[s[0]]||{{total:0,uniques:0}}; const has=!dim&&by[s[0]];
-  const pct=base?Math.round(d.uniques/base*100):0; const w=base?Math.max(2,d.uniques/base*100):2;
-  html+='<div class="step'+(dim?' dim':'')+'"><div class="n">'+(i+1)+'</div><div class="t"><b>'+s[1]+'</b><span>'+s[2]+'</span></div>'
-   +'<div class="cv'+(has&&i>0&&pct>=20?' good':'')+'">'+(dim?'—':(i===0&&target==='funnel'?(d.total+' total'):(pct+'% · '+d.total+' total')))+'</div>'
-   +'<div class="num">'+(dim?'—':d.uniques)+'</div><div class="bar"><i style="width:'+(dim?2:w)+'%"></i></div></div>';
- }});
- $(target).innerHTML=html;
-}}
-function draw(rows){{
- const by={{}}; (rows||[]).forEach(r=>{{by[r.event]=r}});
- const base=(by.signup||{{}}).uniques||0;
- render('funnel',STEPS,by,base,false); render('money',MONEY,by,base,false);
- const known=new Set(STEPS.concat(MONEY).map(s=>s[0]));
- const other=(rows||[]).filter(r=>!known.has(r.event)).sort((a,b)=>b.total-a.total);
- $('other').innerHTML=other.map(r=>'<tr><td><code>'+r.event+'</code></td><td>'+r.total+'</td><td>'+r.uniques+'</td></tr>').join('');
- $('otherCard').hidden=!other.length;
-}}
-function hasSession(){{
- try{{const ref=(SUPA.match(/^https?:\\/\\/([^.]+)\\./)||[])[1]; return !!(ref&&localStorage.getItem('sb-'+ref+'-auth-token'));}}catch(e){{return false}}
-}}
-function load(days){{
- if(!CONNECTED) return;
- fetch(SUPA+'/rest/v1/rpc/funnel_stats',{{method:'POST',headers:{{apikey:KEY,'Content-Type':'application/json','Content-Profile':(window.__MB.schema||'public'),'Accept-Profile':(window.__MB.schema||'public')}},body:JSON.stringify({{p_days:days}})}})
- .then(r=>r.json()).then(rows=>{{ if(!Array.isArray(rows)) throw new Error(JSON.stringify(rows).slice(0,160)); draw(rows); $('err').style.display='none'; }})
- .catch(e=>{{$('err').textContent='Could not load stats: '+e.message; $('err').style.display='block';}});
-}}
-document.querySelectorAll('.rbtn').forEach(b=>b.addEventListener('click',()=>{{document.querySelectorAll('.rbtn').forEach(x=>{{x.classList.remove('on');x.classList.add('ghost')}}); b.classList.add('on'); b.classList.remove('ghost'); load(+b.dataset.d);}}));
-setConn(); document.body.dataset.connected=CONNECTED?'1':'0';
-if(!CONNECTED){{ $('notconnected').hidden=false; render('funnel',STEPS,{{}},0,true); render('money',MONEY,{{}},0,true); document.querySelectorAll('.rbtn').forEach(b=>b.disabled=true); }}
-else if(!hasSession()){{ $('signin').hidden=false; render('funnel',STEPS,{{}},0,true); render('money',MONEY,{{}},0,true); }}
-else load(36500);
-}})();
-</script>'''
-for path,(t,b,p) in {"backoffice/index.html":("Back office — MeetingBrand",backoffice,"/backoffice/"),"app/analytics.html":("Funnel analytics — MeetingBrand",analytics,"/app/analytics.html")}.items():
+<h1>Your <span>analytics</span></h1>
+<p class="sub">Your numbers are inside MeetingBrand, for your workspace only.</p>
+<div class="tcard">
+<p style="margin:0 0 16px;line-height:1.6">Open the app and choose <b>Analytics</b> in the menu. You will see your brand coverage, the people you imported and how many of them are active.</p>
+<a class="btn" href="{APP}">Open MeetingBrand</a>
+</div>'''
+for path,(t,b,p) in {"backoffice/index.html":("Back office — MeetingBrand",backoffice,"/backoffice/"),"app/analytics.html":("Your analytics — MeetingBrand",analytics,"/app/analytics.html")}.items():
     os.makedirs(os.path.dirname(path),exist_ok=True)
     open(path,"w",encoding="utf-8").write(relativize(tool_layout(t,b,p),path))
 print("tool pages:", "backoffice/index.html app/analytics.html", "->", "CONNECTED" if CONNECTED else "OFFLINE ('not connected yet' state)")

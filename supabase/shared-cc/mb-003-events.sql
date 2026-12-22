@@ -10,10 +10,9 @@
 -- ------------------------------------------------------------
 -- Lineage: CompanyCard's live `events` table + `funnel_stats(p_days)` RPC, which
 -- were created by hand in the SQL editor and never committed (cc-track gotchas).
--- Consumer contract (must not change):
---   /Users/motty/cc-work/app/analytics.html:71-95 →
---     POST /rest/v1/rpc/funnel_stats {"p_days": N} → [{event, total, uniques}]
---   ceo-daily-metrics SKILL.md:225 → the same curl with the anon key
+-- Consumer contract (must not change): funnel_stats(p_days) → [{event, total, uniques}],
+--   read only by the owner's ~/ceo/tools/mb_funnel.js through the Management API.
+--   No page and no REST caller since 2026-12-22 (014 closes it to the publishable key).
 -- Security:
 --   * INSERT only, for anon + authenticated, CHECK product = 'meetingbrand'
 --     (and a client can only stamp its own user_id)
@@ -68,7 +67,7 @@ create trigger events_stamp before insert on mb.events
   for each row execute function mb.events_stamp();
 grant usage on all sequences in schema public to anon, authenticated;   -- events_id_seq (bigserial) for the client's insert
 
--- ---------- funnel_stats(p_days) — exactly as analytics.html consumes it ----------
+-- ---------- funnel_stats(p_days) — owner only (~/ceo/tools/mb_funnel.js); not callable over REST with the publishable key ----------
 -- uniques = distinct visitors: signed-in actions count by user, else by session.
 create or replace function mb.funnel_stats(p_days int)
 returns table (event text, total bigint, uniques bigint)
@@ -83,7 +82,8 @@ language sql stable security definer set search_path = mb, public as $$
   group by e.event
   order by e.event
 $$;
-grant execute on function mb.funnel_stats(int) to anon, authenticated;
+-- private since 014 (2026-12-22): this line used to grant anon + authenticated, so a re-run of this file must not reopen it
+revoke execute on function mb.funnel_stats(int) from public, anon, authenticated;
 
 -- ---------- signup_export ----------
 -- Defined in 004-deletion.sql as signup_export(k text), gated by priv.owner_keys.
