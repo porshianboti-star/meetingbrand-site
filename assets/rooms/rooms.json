@@ -1,8 +1,8 @@
 {
- "product": "presence-product-demo-v106.html",
- "version": "v106",
- "md5": "70b58be29b23d958664397ff79643356",
- "rendered": "2026-12-04",
+ "product": "presence-product-demo-v107.html",
+ "version": "v107",
+ "md5": "6936c220ea7a37cbfc71f4fe8458e13e",
+ "rendered": "2026-12-22",
  "brand": "meetingbrand.com",
  "rooms": [
   {
@@ -236,6 +236,14 @@
    "file": "assets/rooms/parisboiserie.jpg",
    "bytes": 33334,
    "md5": "647a6e76997b8e0aab1a875c1d3a6e0b"
+  },
+  {
+   "id": "vclounge",
+   "name": "Park view executive lounge",
+   "daily": true,
+   "file": "assets/rooms/vclounge.jpg",
+   "bytes": 32370,
+   "md5": "f17c7374eb56dd7fc2e674d64873a7c6"
   }
  ]
 }
