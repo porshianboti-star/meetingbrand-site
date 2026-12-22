@@ -36,7 +36,7 @@ PRODUCT_BUILD=re.search(r'<meta name="mb-version" content="(v\d+)">',_APP_HTML).
 _PD=re.search(r"\nversion: v\d+ \((\d{4})-(\d\d)-(\d\d)\)\n",_APP_HTML)
 FACTS_DATE=max(datetime.date(2026,10,10),datetime.date(*map(int,_PD.groups())) if _PD else datetime.date(2026,10,10))   # the facts change with the build (a daily room changes the room count) -> the build's own date
 FACTS_DATE_STR=FACTS_DATE.strftime("%B %-d, %Y")
-PRIVACY_DATE=datetime.date(2026,9,30)  # the privacy page changed on this date (V94-9: platform list + builder storage + deletion by request)
+PRIVACY_DATE=datetime.date(2026,12,22)  # the privacy page changed on this date (2026-12-22: visit source for sign-up attribution; V94-9: platform list + builder storage + deletion by request)
 TERMS_DATE=datetime.date(2026,9,30)    # the terms changed on this date (V94-9: third-party platform list)
 # ---------- cloud config: ONE source of truth, BB/engine/mb-config.json (read by build-vNN.py and by this generator).
 # Empty supabaseUrl/supabaseAnonKey = the Supabase project does not exist yet -> every cloud page renders its "not connected yet" state.
@@ -160,10 +160,21 @@ GA4_HEAD=(f'<script async src="https://www.googletagmanager.com/gtag/js?id={CFG[
 # B6 (2026-11-01): first-party page_view + cta_click beacons from every marketing page into mb.events — the same anon key, Content-Profile, row shape
 # and session id (localStorage mb_sid; mb_qa set => 'qa-' prefix, excluded by funnel_stats) as MBTrack in the app, so a landing page_view and the
 # app's own events share one session. Fires only on the production host: previews, forks and local files never write rows. GA4 mirror when gtag exists.
+# 2026-12-22 (paid test): first touch for sign-up attribution — utm_* (sanitised), a gclid/gbraid/wbraid flag (never its value) and the EXTERNAL referrer (origin+path)
+# go to localStorage mb_ft (first wins, a paid touch replaces an unpaid one, 90 days) and seed sessionStorage 'mb-first-touch', which /app/ already sends as signUp metadata first_touch.
 BEACON_JS=f'''<script>(function(){{var C=window.__MB||{{}},U=String(C.supabaseUrl||''),K=String(C.supabaseAnonKey||'');if(!U||!K||location.hostname!=='{DOMAIN}')return;
 function sid(){{try{{var q=localStorage.getItem('mb_qa'),s=localStorage.getItem('mb_sid');if(!s){{s=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('mb_sid',s)}}s=String(s).replace(/^qa-/,'').slice(0,100);return q?'qa-'+s:s}}catch(e){{return 'anon'}}}}
 function send(ev,pr){{try{{fetch(U.replace(/\\/+$/,'')+'/rest/v1/events',{{method:'POST',keepalive:true,headers:{{apikey:K,'Content-Type':'application/json',Prefer:'return=minimal','Content-Profile':String(C.schema||'mb')}},body:JSON.stringify({{event:ev,session_id:sid(),user_id:null,product:String(C.product||'meetingbrand'),path:String(location.pathname||'/').slice(0,512),props:pr}})}}).catch(function(){{}});if(typeof window.gtag==='function')window.gtag('event',ev,pr)}}catch(e){{}}}}
-send('page_view',{{path:String(location.pathname||'/').slice(0,200),ref:String(document.referrer||'').slice(0,200)}});
+var T=(function(){{var t={{src:null,ref:null,landing:String(location.pathname||'/').slice(0,120),ts:new Date().toISOString()}},q;
+try{{q=new URLSearchParams(location.search)}}catch(e){{q=null}}
+if(q){{['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){{var v=q.get(k);if(v)t[k]=String(v).replace(/[^A-Za-z0-9_.:+{{}} -]/g,'').slice(0,80)}});if(q.get('gclid')||q.get('gbraid')||q.get('wbraid'))t.gclid=true}}
+try{{var r=String(document.referrer||'');if(r){{var u=new URL(r);if(u.hostname!==location.hostname)t.ref=(u.origin+u.pathname).slice(0,200)}}}}catch(e){{}}
+return t}})();
+function paid(o){{return !!(o&&(o.utm_source||o.gclid))}}
+function keep(st,k){{try{{var o=JSON.parse(st.getItem(k)||'null');if(!o||typeof o!=='object'||!o.ts||(paid(T)&&!paid(o))||(k==='mb_ft'&&Date.now()-Date.parse(o.ts)>7776e6)){{st.setItem(k,JSON.stringify(T));return T}}return o}}catch(e){{return T}}}}
+var F=keep(localStorage,'mb_ft');try{{var S=JSON.parse(sessionStorage.getItem('mb-first-touch')||'null');if(!S||!S.ts||(paid(F)&&!paid(S)))sessionStorage.setItem('mb-first-touch',JSON.stringify(F))}}catch(e){{}}
+var rf='';try{{var R=String(document.referrer||'');if(R){{var RU=new URL(R);rf=(RU.origin+RU.pathname).slice(0,200)}}}}catch(e){{rf=''}}var pv={{path:String(location.pathname||'/').slice(0,200),ref:rf}};if(T.utm_source)pv.utm_source=T.utm_source;if(T.utm_campaign)pv.utm_campaign=T.utm_campaign;if(T.utm_term)pv.utm_term=T.utm_term;if(T.gclid)pv.gclid=true;
+send('page_view',pv);
 document.addEventListener('click',function(e){{var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=String(a.getAttribute('href')||'');if(!/(^|\\/)app\\/(\\?|#|$)/.test(h))return;var m=/[?&]src=([^&#]+)/.exec(h);send('cta_click',{{src:m?m[1].slice(0,80):'',href:h.slice(0,200),text:String(a.textContent||'').trim().slice(0,80)}})}},true);
 }})();</script>'''
 def layout(title, desc, body, path="/", extra_head=""):
@@ -383,6 +394,7 @@ privacy=f'''
 <li><strong>Connection data</strong> — once a platform is connected, the OAuth tokens it issues so the connection keeps working. They are encrypted at rest and never shown to anyone.</li>
 <li><strong>Brand and image data</strong> — logos, colors, scenes and the background images we render for each person.</li>
 <li><strong>Delivery records</strong> — which image was delivered to which person, when, and the result, so administrators can see who is on brand.</li>
+<li><strong>Visit source</strong> — when you arrive from another website or an ad, the address of the referring page (without its query) and the campaign tags in the link you followed. It is kept in your browser and, if you sign up, saved with your account so we can tell which channels bring sign-ups.</li>
 <li><strong>Technical data</strong> — standard server logs (IP address, browser, timestamps) kept for security and up to 90 days. This website is hosted on GitHub Pages, which logs requests under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>; fonts are loaded from Google Fonts.</li>
 </ul>
 <p>We do not read meeting audio, video, recordings, chat messages, calendars or files.</p>
