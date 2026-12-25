@@ -1,8 +1,8 @@
 {
- "product": "presence-product-demo-v107.html",
- "version": "v107",
- "md5": "6936c220ea7a37cbfc71f4fe8458e13e",
- "rendered": "2026-12-22",
+ "product": "presence-product-demo-v108.html",
+ "version": "v108",
+ "md5": "0e555e3049b6c357e4b14456eb7e3604",
+ "rendered": "2026-12-25",
  "brand": "meetingbrand.com",
  "rooms": [
   {
@@ -244,6 +244,14 @@
    "file": "assets/rooms/vclounge.jpg",
    "bytes": 32370,
    "md5": "f17c7374eb56dd7fc2e674d64873a7c6"
+  },
+  {
+   "id": "greenstone",
+   "name": "Green stone studio",
+   "daily": true,
+   "file": "assets/rooms/greenstone.jpg",
+   "bytes": 34918,
+   "md5": "1c5a54de0f56e2a9fa029e4bfc9ffa03"
   }
  ]
 }

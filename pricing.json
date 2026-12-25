@@ -3,8 +3,8 @@
  "url": "https://meetingbrand.com/",
  "app": "https://meetingbrand.com/app/",
  "currency": "USD",
- "verified": "2026-12-22",
- "product_build": "v107",
+ "verified": "2026-12-25",
+ "product_build": "v108",
  "plans": [
   {
    "id": "early-access",
@@ -14,7 +14,7 @@
    "seat_minimum": 0,
    "sentence": "Free during early access.",
    "includes": [
-    "30 built-in office rooms and 14 sign treatments",
+    "31 built-in office rooms and 14 sign treatments",
     "1920×1080 PNG export per background",
     "Optional name bar per employee (CSV)",
     "Microsoft Teams delivery through the MeetingBrand Agent",
