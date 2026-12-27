@@ -1,8 +1,8 @@
 {
- "product": "presence-product-demo-v108.html",
- "version": "v108",
- "md5": "0e555e3049b6c357e4b14456eb7e3604",
- "rendered": "2026-12-25",
+ "product": "presence-product-demo-v109.html",
+ "version": "v109",
+ "md5": "c1d6b0396829ea3d3058c8844f8f3375",
+ "rendered": "2026-12-27",
  "brand": "meetingbrand.com",
  "rooms": [
   {
@@ -252,6 +252,14 @@
    "file": "assets/rooms/greenstone.jpg",
    "bytes": 34918,
    "md5": "1c5a54de0f56e2a9fa029e4bfc9ffa03"
+  },
+  {
+   "id": "facetboardroom",
+   "name": "Faceted river boardroom",
+   "daily": true,
+   "file": "assets/rooms/facetboardroom.jpg",
+   "bytes": 26894,
+   "md5": "bb9c3ecec1e5e88f27f2bcc822722079"
   }
  ]
 }
