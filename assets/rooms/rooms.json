@@ -1,8 +1,8 @@
 {
- "product": "presence-product-demo-v109.html",
- "version": "v109",
- "md5": "c1d6b0396829ea3d3058c8844f8f3375",
- "rendered": "2026-12-27",
+ "product": "presence-product-demo-v110.html",
+ "version": "v110",
+ "md5": "15c24622bfb7551a6033fd06d2d0a89d",
+ "rendered": "2026-12-29",
  "brand": "meetingbrand.com",
  "rooms": [
   {
@@ -260,6 +260,14 @@
    "file": "assets/rooms/facetboardroom.jpg",
    "bytes": 26894,
    "md5": "bb9c3ecec1e5e88f27f2bcc822722079"
+  },
+  {
+   "id": "quietsalon",
+   "name": "Garden light salon",
+   "daily": true,
+   "file": "assets/rooms/quietsalon.jpg",
+   "bytes": 29275,
+   "md5": "4aa57e58720cbe5570314bd487edf656"
   }
  ]
 }
