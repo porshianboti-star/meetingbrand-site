@@ -1,8 +1,8 @@
 {
- "product": "presence-product-demo-v110.html",
- "version": "v110",
- "md5": "15c24622bfb7551a6033fd06d2d0a89d",
- "rendered": "2026-12-29",
+ "product": "presence-product-demo-v111.html",
+ "version": "v111",
+ "md5": "07c7c9cc3f498829579c58de6788cebb",
+ "rendered": "2026-12-30",
  "brand": "meetingbrand.com",
  "rooms": [
   {
@@ -268,6 +268,14 @@
    "file": "assets/rooms/quietsalon.jpg",
    "bytes": 29275,
    "md5": "4aa57e58720cbe5570314bd487edf656"
+  },
+  {
+   "id": "aspenfoyer",
+   "name": "Aspen fireside foyer",
+   "daily": true,
+   "file": "assets/rooms/aspenfoyer.jpg",
+   "bytes": 44025,
+   "md5": "bf2f59f3ee7cc9f8254e101dac602dc3"
   }
  ]
 }
